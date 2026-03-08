@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>ToDo List</h1>
+    <form>
+        <div>
+            <input type="text" id="inputvalue" value>
+            <button class="btn">Add Todo</button>
+        </div>
+        <section class="todo-list-elem"></section>
+    </form>
+
+    <script>
+        const maintodoElem = document.querySelector(".todo-list-elem");
+        const inputValue = document.getElementById("inputvalue");
+        
+
+
+
+        //getting data from local storage 
+        const getTodolist = () => {
+            return JSON.parse(localStorage.getItem("todolist"));
+        }
+        let localtodolist = getTodolist() || [];
+
+        //updating todolist after deletion 
+        const addTodoListLocalStorege = (localtodolist) => {
+            return localStorage.setItem("todolist" , JSON.stringify(localtodolist))
+        };
+
+        //showing data in frontend 
+        const addtododynamicelem = (curElem) => {
+            const divElement = document.createElement("div");
+            divElement.classList.add("main_todo_div");
+            divElement.innerHTML = `<li>${curElem}</li><button class="deletebtn">Delete</button>`;
+            maintodoElem.append(divElement);
+        }
+
+        //adding todo items in the dataset 
+        const addTodoList = (e) => {
+            e.preventDefault();
+
+            const todolistvalue = inputValue.value.trim();
+            inputValue.value = "";
+
+            if (todolistvalue !== "" && !localtodolist.includes(todolistvalue)) {
+                localtodolist.push(todolistvalue);
+                localtodolist = [...new Set(localtodolist)];
+                localStorage.setItem("todolist", JSON.stringify(localtodolist));
+
+                const divElement = document.createElement("div");
+                divElement.classList.add("main_todo_div");
+                divElement.innerHTML = `<li>${todolistvalue}</li><button class="deletebtn">Delete</button>`;
+                maintodoElem.append(divElement);
+            }
+        };
+
+        //function to show the todolist
+        const showtodolist = () => {
+            localtodolist.forEach((curElem) => {
+                addtododynamicelem(curElem);//function to show the dynamic element e
+            });
+        };
+
+        showtodolist();
+
+        document.querySelector(".btn").addEventListener('click', (e) => {
+            addTodoList(e);
+        });
+
+        //deleting task from todo list
+        const removetodolist = (e) => {
+            let todoremove = e.target;
+            let todolistcontent = todoremove.previousElementSibling.innerText;
+            let parentElem = todoremove.parentElement;
+
+            console.log(todolistcontent);
+
+            localtodolist = localtodolist.filter((curTodo) => {
+                return curTodo !== todolistcontent.toLowerCase();
+            });
+
+            addTodoListLocalStorege(localtodolist);
+            parentElem.remove();
+
+            console.log(localtodolist);
+        };
+
+        maintodoElem.addEventListener("click", (e) => {
+            e.preventDefault();
+            if(e.target.classList.contains("deletebtn")){
+            removetodolist(e);
+            }
+        });
+    </script>
+</body>
+
+</html>
